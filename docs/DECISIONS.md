@@ -13553,3 +13553,41 @@ budget), et, une fois, par le modèle des neuf couples profil × moment
 calculé sur `main` et après la PR : le même, octet pour octet.
 
 **Numéros pris** : D-360 ; F1111 à F1115.
+
+## D-361 — Banc commun avec Tlaloc, PR 2 : le rejeu et les indicateurs (passe 1)
+
+Date : 28 novembre 2026. Statut : appliquée, sur le dépôt commun (PR n° 18,
+approuvée par Nicolas, fusionnée à 22 h 45 en `0ee7e24`) ; modifiable à la
+relecture du porteur. Contrat du banc : `docs/contrat-banc-essai.md` du dépôt
+commun, §§ 7 bis, 7 ter et 10 ; roadmap lignes 24 ter, 38 et section 6 ter.
+Aucun code du module changé.
+
+**Décisions.** (1) Le juge est le moteur commun pour les deux côtés : les
+règles d'OTF, puis celles de Tlaloc, chaque côté jugé deux fois. (2) Côté OTF,
+l'objectif du lundi est l'ETM de la semaine plus le rattrapage du manque
+(le déficit de la veille au soir au-delà de ½ × RAW), choix du porteur le
+28 novembre 2026 ; côté Tlaloc, le plan est rejoué tel quel. (3) Le bassinage
+compte en entier dans l'eau apportée, seule sa part `mm_sol` entre dans le
+sol. (4) La serre 62, sans débit, est hors des indicateurs de la ferme et
+rapportée à part. (5) Sous abri, le juge démarre le 1er janvier à
+Dr = ½ × RAW de ce juge ; le plein champ démarre le 15 octobre comme avant
+(règle posée à la question de Nicolas, sous l'autonomie du porteur).
+(6) La RU est 160 mm/m × les racines du jour, la culture la moins enracinée
+décide ; p vaut 0,20 pour la mâche et 0,40 pour le melon (ceux d'OTF).
+
+**Résultat, passe 1 (prévisions parfaites ; 2009 sèche, 2013 humide, 2019
+moyenne ; juge OTF, ferme sans la serre 62).** Eau apportée : OTF 382, 289 et
+416 mm, Tlaloc 723, 595 et 738 mm. Jours de stress : OTF 42,1, 32,6 et 41,0 ;
+Tlaloc 0, 0 et 0. L'eau perdue d'été de Tlaloc (un fond et deux compléments
+de 7 à 8 mm) est nommée « conduite du plan », non corrigée ; la question est
+posée à Nicolas.
+
+**Reste.** Lire les heures réelles des arrosages dans le juge horaire (6 h et
+13 h pendant 5 minutes pour l'instant), puis la passe 2 avec les prévisions
+archivées. Réglage du code du banc : Opus 5.5 · Élevé (roadmap ligne 76).
+
+**Mises en ligne consignées avec elle** : A2 (#264, D-359) en ligne le
+28 novembre 2026 à 18 h 57 et A3 (#265, D-360) à 20 h 01, mesurées en ligne
+après ; recette de HR3 conforme (28 novembre 2026, vers 11 h 40).
+
+**Numéros pris** : D-361.

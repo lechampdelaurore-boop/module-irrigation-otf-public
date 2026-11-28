@@ -5,6 +5,15 @@ source détaillée commit par commit.
 
 ## Non publié
 
+### Modifié (registres : banc commun, PR 2, et mises en ligne d'A2 et d'A3)
+
+- **Le banc commun avec Tlaloc, PR 2 (passe 1), est consigné** (D-361) : la
+  PR n° 18 du dépôt commun est fusionnée le 28 novembre 2026 ; les saisons
+  2009, 2013 et 2019 sont rejouées et jugées par le moteur commun. Les mises
+  en ligne d'A2 (#264, 18 h 57) et d'A3 (#265, 20 h 01) et la recette de HR3
+  sont consignées. Registres seuls : aucun écran, aucun calcul, aucun
+  contrôle rejoué.
+
 ### Modifié (accélérer le site, A3 : « Aujourd'hui » s'ouvre plus vite)
 
 - **« Aujourd'hui » s'ouvre plus vite** (D-360, F1111 à F1115) : la page lit

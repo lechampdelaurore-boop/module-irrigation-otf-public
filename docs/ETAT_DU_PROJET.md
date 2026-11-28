@@ -12,6 +12,27 @@ Section courte à lire d'abord à la reprise (AGENTS.md, « Économie de jetons 
 Toute PR qui change l'état du projet la met à jour ; elle ne remplace pas les
 registres, elle y renvoie.
 
+- **Banc commun avec Tlaloc, PR 2 (passe 1) fusionnée sur le dépôt commun le
+  28 novembre 2026 à 22 h 45, et mises en ligne consignées** (D-361 ;
+  roadmap lignes 24 ter, 37, 38 et section 6 ter ; registres seuls, aucun
+  code du module changé, aucun contrôle rejoué). PR n° 18 du dépôt commun
+  `moteur-hydrique-commun-public` (`0ee7e24`, approuvée par Nicolas, contrôles
+  verts) : les saisons 2009, 2013 et 2019 rejouées, chaque côté jugé par le
+  moteur commun ; côté OTF, l'objectif du lundi = l'ETM de la semaine + le
+  rattrapage du manque (choix du porteur, 28 novembre 2026) ; sous abri,
+  départ au 1er janvier à Dr = ½ × RAW ; la serre 62, sans débit, hors des
+  indicateurs de la ferme. Eau apportée (juge OTF) : 382, 289 et 416 mm
+  contre 723, 595 et 738 mm pour Tlaloc ; jours de stress : 42,1, 32,6 et
+  41,0 contre 0, 0 et 0. Reste : les heures réelles des arrosages dans le
+  juge horaire, puis la passe 2 (prévisions archivées). Consigne la mise en
+  ligne d'**A2** (#264, eb841a5, run 46169764506, en ligne le 28 novembre
+  2026 à 18 h 57, cinq jobs verts : espace neuf de la petite ferme, 4,5 s
+  avant « Aujourd'hui », 72 appels de préparation) et d'**A3** (#265,
+  41179d6, run 46174565471, en ligne à 20 h 01, cinq jobs verts : serveur
+  0,5 à 0,6 s au lieu de 1,0 à 1,2 s, 59 appels au lieu de 110 à 118) ;
+  reste le démarrage à froid, le dimanche 29 novembre 2026, et l'automne
+  des Trois Noues à refaire. Consigne aussi la **recette de HR3** : conforme
+  le 28 novembre 2026 vers 11 h 40 (démonstration, Chrome du porteur).
 - **Accélérer le site, A3 : « Aujourd'hui » lit chaque donnée une fois,
   et d'un bloc, codé le 28 novembre 2026** (D-360, F1111 à F1115 ;
   contrat `docs/acceleration-du-site-contract.md`, section 5 ; roadmap
