@@ -15,7 +15,9 @@ source détaillée commit par commit.
   contrôle rejoué. Les PR n° 20 à 23 du dépôt commun (heures réelles des
   arrosages, eau sans créneau par planche, passe 2 omise et dite) sont
   fusionnées le 29 novembre ; reste la lecture agronomique et la réponse de
-  Nicolas sur les compléments d'été de Tlaloc.
+  Nicolas sur les compléments d'été de Tlaloc. Le 30 novembre, le porteur
+  valide la relecture agronomique du banc et abandonne la mesure du
+  démarrage à froid.
 
 ### Modifié (accélérer le site, A3 : « Aujourd'hui » s'ouvre plus vite)
 

@@ -13595,4 +13595,8 @@ banc est terminé.
 28 novembre 2026 à 18 h 57 et A3 (#265, D-360) à 20 h 01, mesurées en ligne
 après ; recette de HR3 conforme (28 novembre 2026, vers 11 h 40).
 
+**Décisions du porteur le 30 novembre 2026** : il valide la relecture
+agronomique des résultats du banc et abandonne la mesure du démarrage à froid
+(plus de logiciel grand public).
+
 **Numéros pris** : D-361.
