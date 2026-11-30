@@ -34,7 +34,8 @@ export async function preparerMaterielArrosant(
   page: Page,
   testInfo: TestInfo,
   /** `repere` distingue les matériels d'un parcours qui en pose plusieurs : « Ligne N02 p32-… ordinateur ». */
-  options: { planche?: string; apportMmParHeure?: number; repere?: string } = {},
+  /** `maintenant` : l'instant du parcours, s'il joue sur l'horloge fixée (`e2e/support/horloge.ts`). */
+  options: { planche?: string; apportMmParHeure?: number; repere?: string; maintenant?: number } = {},
 ): Promise<MaterielPrepare> {
   const repere = options.repere ? ` ${options.repere}` : '';
   const materiel = nomUnique(testInfo, `Ligne${repere}`);
@@ -82,7 +83,7 @@ export async function preparerMaterielArrosant(
   // La pose est datée du début de la saison : une irrigation saisie après coup
   // doit trouver le matériel posé à son heure de début (2.11, règle 12), et
   // P3, P4 et P9 en saisissent une commencée jusqu'à 90 minutes plus tôt.
-  await page.getByLabel('Date de pose').fill(debutDeSaison());
+  await page.getByLabel('Date de pose').fill(debutDeSaison(options.maintenant ?? Date.now()));
   await page.getByRole('button', { name: 'Enregistrer la position' }).click();
   await expect(carte).toContainText(`Posé sur ${planche} depuis le`);
 
@@ -95,8 +96,8 @@ export async function preparerMaterielArrosant(
  * saison (règle 15) : le 1er janvier avant 1 h 30, une irrigation saisie la
  * veille tomberait avant la pose, ce que les parcours ne couvrent pas.
  */
-function debutDeSaison(): string {
-  return `${dateKeyInTimeZone(new Date()).slice(0, 4)}-01-01T00:00`;
+function debutDeSaison(maintenant: number): string {
+  return `${dateKeyInTimeZone(new Date(maintenant)).slice(0, 4)}-01-01T00:00`;
 }
 
 /**

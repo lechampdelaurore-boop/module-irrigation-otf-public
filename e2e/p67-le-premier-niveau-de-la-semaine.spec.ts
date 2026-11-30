@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ouvrirUneFermeToutCochee, preparerLaFermeNeuve } from './support/fonctionnalites.ts';
+import { reglerLHorlogeFixee } from './support/horloge.ts';
 import { preparerMaterielArrosant } from './support/materiel.ts';
 import {
   attendreLaPageIrrigation,
@@ -16,7 +17,7 @@ import { montrerLaCarte, poserUnObjectifDeFerme, reglerLaPlageDuGoutteAGoutte } 
  * PR 2, docs/simplification-s4-contract.md, sections 4 à 7 et 11 ; D-335 ;
  * docs/browser-journeys-contract.md), aux deux largeurs.
  *
- * Le lundi matin sur « Semaine », sur une ferme neuve, propre au parcours
+ * Le matin sur « Semaine », sur une ferme neuve, propre au parcours
  * et à la largeur, toutes les cases cochées, comme le cas mesuré du contrat
  * (section 11 : quelques jardins, peu d'arrosages à valider) : un matériel
  * posé sous abri, un objectif de ferme de 20 mm, que la planche sous abri
@@ -38,6 +39,13 @@ import { montrerLaCarte, poserUnObjectifDeFerme, reglerLaPlageDuGoutteAGoutte } 
  * tenues aux bornes mesurées (section 13 du contrat) : la hauteur du premier
  * niveau, la place de la phrase, de la barre et du premier « Valider », les
  * choses à toucher, la hauteur de « Le détail » replié et déplié.
+ *
+ * Le parcours joue sur l'horloge fixée (`e2e/support/horloge.ts`) : le
+ * jeudi 26 novembre 2026 à 10 h, le jour où les bornes ont été mesurées ;
+ * ses mesures ne dépendent plus du jour où la suite tourne (le lundi
+ * 30 novembre 2026, à l'heure réelle, le premier niveau mesurait 1 841 px),
+ * ni de son heure (après 23 h, la journée ne tenait plus deux arrosages de
+ * 50 min).
  *
  * La ferme neuve est propre au parcours : rien à remettre en état.
  */
@@ -121,16 +129,17 @@ async function eauVisee(page: Page): Promise<string> {
   return (await vises.locator('strong').innerText()).trim();
 }
 
-test('le lundi matin sur « Semaine » : la phrase, le bilan, les jours, les jardins, un créneau puis la semaine validés', async ({ page, context }, testInfo) => {
+test('le matin sur « Semaine » : la phrase, le bilan, les jours, les jardins, un créneau puis la semaine validés', async ({ page, context }, testInfo) => {
   // La ferme neuve se prépare dans Réglages avant le parcours lui-même.
   test.setTimeout(180_000);
   const journal = surveillerLaConsole(page);
   const telephone = testInfo.project.name === 'telephone';
+  const maintenant = await reglerLHorlogeFixee(context, testInfo);
   await ouvrirUneFermeToutCochee(page, context, testInfo, 'p67-semaine');
   await preparerLaFermeNeuve(page);
   await attendreLaPageIrrigation(page, 'materiel');
   const planche = telephone ? 'T02' : 'T01';
-  const { materiel } = await preparerMaterielArrosant(page, testInfo, { planche, apportMmParHeure: APPORT_MM_PAR_HEURE, repere: 'p67' });
+  const { materiel } = await preparerMaterielArrosant(page, testInfo, { planche, apportMmParHeure: APPORT_MM_PAR_HEURE, repere: 'p67', maintenant });
   await attendreLaPageIrrigation(page, 'semaine');
   await poserUnObjectifDeFerme(page, OBJECTIF_MM);
   const planning = page.locator('section.planning-section');
@@ -139,7 +148,7 @@ test('le lundi matin sur « Semaine » : la phrase, le bilan, les jours, les jar
   await expect(planning.locator('.planning-meta')).toContainText('(à la demande)', { timeout: 30_000 });
   await verifierLEtape(page, journal, 'objectif posé, plan calculé');
 
-  // La page rouverte, telle qu'on la trouve le lundi matin.
+  // La page rouverte, telle qu'on la trouve le matin.
   await attendreLaPageIrrigation(page, 'semaine');
   const premier = page.locator('.week-first-level');
   const navigation = premier.getByRole('navigation', { name: 'Changer de semaine' });
@@ -186,18 +195,12 @@ test('le lundi matin sur « Semaine » : la phrase, le bilan, les jours, les jar
     expect(mesures.barre ?? 0, 'la barre, du haut').toBeLessThanOrEqual(BORNES.barrePx);
     expect(mesures.premierValider, 'un « Valider » au premier niveau').not.toBeNull();
     expect(mesures.premierValider!, 'le premier « Valider », du haut').toBeLessThanOrEqual(BORNES.premierValiderPx);
-    // La hauteur et les choses à toucher valent pour le cas mesuré : deux arrosages de 50 min. Lancé après
-    // 23 h, le parcours trouve une journée qui ne tient plus 50 min (la plage finit à 23 h 59) : le plan
-    // propose des arrosages plus courts, un par jour qui reste, et « Jour par jour » s'allonge d'autant
-    // (2 060 px pour quatre arrosages, le 26 novembre 2026 à 23 h 34). Hors jeu pour ces deux bornes, et dit
-    // comme tel ; tout le reste du parcours se joue.
-    const aValider = Number(/(\d+) arrosages? (?:reste|restent) à valider/.exec(await phrase.innerText())?.[1] ?? 0);
-    if (aValider <= 2) {
-      expect(mesures.premierNiveau, 'le premier niveau').toBeLessThanOrEqual(BORNES.premierNiveauPx);
-      expect(mesures.chosesAToucher, 'les choses à toucher du premier niveau').toBeLessThanOrEqual(BORNES.chosesAToucher);
-    } else {
-      testInfo.annotations.push({ type: 'hors jeu', description: `${aValider} arrosages à valider au lieu de deux : la journée finit avant 50 min ; hauteur et choses à toucher non bornées ici` });
-    }
+    // Le cas mesuré : deux arrosages de 50 min, que la matinée de l'horloge fixée tient toujours (lancé
+    // après 23 h à l'heure réelle, le parcours trouvait une journée trop courte et quatre arrosages, 2 060 px
+    // le 26 novembre 2026 à 23 h 34).
+    await expect(phrase).toContainText('2 arrosages restent à valider');
+    expect(mesures.premierNiveau, 'le premier niveau').toBeLessThanOrEqual(BORNES.premierNiveauPx);
+    expect(mesures.chosesAToucher, 'les choses à toucher du premier niveau').toBeLessThanOrEqual(BORNES.chosesAToucher);
     await attendreLaPageIrrigation(page, 'semaine');
   }
 
