@@ -5,6 +5,14 @@ source détaillée commit par commit.
 
 ## Non publié
 
+### Corrigé (test des alertes cultures)
+
+- Le test de l'encart des alertes cultures (`tests/db/crop-alerts.test.ts`) ne
+  dépend plus du jour où il tourne : l'endive de la ferme de démonstration
+  n'est posée que jusqu'à la semaine 48 de 2026, et le test échouait donc dès
+  le lundi 30 novembre. L'horloge du test est figée au 17 novembre 2026.
+  Aucun code du module changé.
+
 ### Modifié (accélérer le site, A3 : « Aujourd'hui » s'ouvre plus vite)
 
 - **« Aujourd'hui » s'ouvre plus vite** (D-360, F1111 à F1115) : la page lit
@@ -5950,12 +5958,4 @@ source détaillée commit par commit.
 ## 2026-08 — Tranche 1 clôturée
 
 - Lecture sécurisée GET-only du plan OTF, cache, saisons et dimensions.
-- Navigation hiérarchique et représentation graphique du plan de ferme.### Corrigé (test des alertes cultures)
-
-- Le test de l'encart des alertes cultures (`tests/db/crop-alerts.test.ts`) ne
-  dépend plus du jour où il tourne : l'endive de la ferme de démonstration
-  n'est posée que jusqu'à la semaine 48 de 2026, et le test échouait donc dès
-  le lundi 30 novembre. L'horloge du test est figée au 17 novembre 2026.
-  Aucun code du module changé.
-
-
+- Navigation hiérarchique et représentation graphique du plan de ferme.
