@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { ouvrirUneFermeToutCochee, preparerLaFermeNeuve } from './support/fonctionnalites.ts';
+import { reglerLHorlogeFixee } from './support/horloge.ts';
 import { attendreLaPageIrrigation, attendreLaPagePrete, ouvrirLePli, ouvrirLesPlisAutour, surveillerLaConsole, verifierLEtape, titreDeLaPage, type PageDuModule } from './support/parcours.ts';
 import { preparerMaterielArrosant } from './support/materiel.ts';
+import { poserUnObjectifDeFerme, reglerLaPlageDuGoutteAGoutte } from './support/planning.ts';
 
 /**
  * Parcours P40 : l'audit ergonomique du 19 novembre 2026, lot J,
@@ -59,7 +62,7 @@ for (const [cible, noms] of Object.entries(TITRES_EN_DOUBLE) as [PageDuModule, s
 /**
  * Les budgets de hauteur au téléphone (section 2 du contrat), mesurés à
  * 390 px, plis fermés, sur les données des parcours. Chaque PR du lot ajoute
- * sa page.
+ * sa page. « Semaine », qui dépend du jour, se mesure à part, après cette liste.
  */
 const BUDGETS_AU_TELEPHONE: Partial<Record<PageDuModule, number>> = {
   // PR 2 (F457) : « Réglages du calcul » dans le pli « Réglages de cette page » ; 5 541 → 3 961 px.
@@ -97,7 +100,8 @@ const BUDGETS_AU_TELEPHONE: Partial<Record<PageDuModule, number>> = {
   // les créneaux que les parcours d'avant laissent sur la ferme des parcours (15 créneaux, 2 255 px de jours) :
   // 4 107 px mesurés en local, les 21 parcours de la suite qui touchent « Semaine » joués avant P40. La borne
   // garde 10 % ; le premier niveau a son budget à part, tenu par P67 sur une ferme neuve.
-  semaine: 4_500,
+  // Horloge fixée (30 novembre 2026) : 4 605 px ce lundi-là, la page suivant le jour où la suite tourne et ce
+  // que les parcours d'avant ont laissé ; « Semaine » se mesure désormais à part, ci-dessous.
   // PR 6 (F461) : trois onglets, le plan d'abord ; au téléphone, les jardins repliés. 1 782 px avec
   // les quatre jardins des données des parcours : le budget du contrat, pour une ferme de dix-huit jardins.
   materiel: 5_300,
@@ -116,6 +120,47 @@ for (const [cible, budget] of Object.entries(BUDGETS_AU_TELEPHONE) as [PageDuMod
     await verifierLEtape(page, journal, `hauteur de ${cible}`);
   });
 }
+
+/**
+ * Le budget de « Semaine » au téléphone (lot S4, PR 3, F939), mesuré à part :
+ * la page dépend du jour (les jours écoulés, la pluie, ce qui reste à
+ * valider) et de ce que les parcours d'avant laissent sur la ferme des
+ * parcours (15 créneaux et 4 107 px, mesurés en local pour la PR 3 ; 4 605 px
+ * le lundi 30 novembre 2026, au-delà du budget). Elle se mesure donc sur une
+ * ferme neuve, propre au parcours, à l'horloge fixée (`e2e/support/horloge.ts`),
+ * comme P67 : un matériel sous abri, un objectif de ferme de 20 mm, la plage
+ * du goutte-à-goutte ouverte, le plan calculé, deux créneaux à valider. Le
+ * budget ne change pas.
+ */
+const BUDGET_SEMAINE_AU_TELEPHONE = 4_500;
+
+test(`« ${titreDeLaPage('semaine')} » tient sous ${BUDGET_SEMAINE_AU_TELEPHONE} px au téléphone, plan calculé, à l’horloge fixée`, async ({ page, context }, testInfo) => {
+  test.skip(testInfo.project.name !== 'telephone', 'le budget vaut au téléphone');
+  // La ferme neuve se prépare dans Réglages avant la mesure.
+  test.setTimeout(180_000);
+  const journal = surveillerLaConsole(page);
+  const maintenant = await reglerLHorlogeFixee(context, testInfo);
+  await ouvrirUneFermeToutCochee(page, context, testInfo, 'p40-semaine');
+  await preparerLaFermeNeuve(page);
+  await attendreLaPageIrrigation(page, 'materiel');
+  await preparerMaterielArrosant(page, testInfo, { planche: 'T02', apportMmParHeure: 12, repere: 'p40', maintenant });
+  await attendreLaPageIrrigation(page, 'semaine');
+  await poserUnObjectifDeFerme(page, '20');
+  const planning = page.locator('section.planning-section');
+  await reglerLaPlageDuGoutteAGoutte(planning, { debut: '00:00', fin: '23:59' });
+  await planning.getByRole('button', { name: /^(Calculer le plan de la semaine|Recalculer le plan)$/ }).click();
+  await expect(planning.locator('.planning-meta')).toContainText('(à la demande)', { timeout: 30_000 });
+  // La page rouverte, plis fermés, telle qu'on la trouve ; mesurée une fois la pluie lue (F925).
+  await attendreLaPageIrrigation(page, 'semaine');
+  await expect(page.locator('.week-sentence')).toContainText('2 arrosages restent à valider');
+  await page.waitForLoadState('networkidle');
+  const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
+  testInfo.annotations.push({ type: 'hauteur à 390 px', description: `semaine : ${hauteur} px` });
+  expect(hauteur, 'hauteur de « semaine » à 390 px').toBeLessThanOrEqual(BUDGET_SEMAINE_AU_TELEPHONE);
+  // Rien ne déborde de côté.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await verifierLEtape(page, journal, 'hauteur de semaine');
+});
 
 test('« Besoin par culture » : « Réglages du calcul » dans le pli des réglages, fermé, qu’un lien ouvre', async ({ page }) => {
   const journal = surveillerLaConsole(page);

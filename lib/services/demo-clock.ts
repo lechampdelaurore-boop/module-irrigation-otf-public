@@ -72,3 +72,12 @@ export function currentSimulatedOffsetMs(): number | null {
 export function runOnSimulatedDay<T>(momentDateKey: string, work: () => T): T {
   return offsets.run(simulatedOffsetMs(RealDate.now(), momentDateKey), work);
 }
+
+/**
+ * Exécute un traitement sur l'horloge réelle décalée d'un écart donné : celui
+ * que choisit un parcours navigateur (`lib/services/journeys-clock.ts`). Comme
+ * pour un moment de la démonstration, l'heure avance ensuite au rythme réel.
+ */
+export function runWithClockOffset<T>(offsetMs: number, work: () => T): T {
+  return offsets.run(offsetMs, work);
+}

@@ -13600,3 +13600,71 @@ agronomique des résultats du banc et abandonne la mesure du démarrage à froid
 (plus de logiciel grand public).
 
 **Numéros pris** : D-361.
+
+## D-362 — L'horloge fixée des parcours : P67 et la hauteur de « Semaine » ne dépendent plus du jour
+
+Date : 30 novembre 2026. Statut : appliquée, sous la conduite de
+l'assistant, sur la demande du coordinateur ; modifiable à la relecture du
+porteur. Correction en Opus 5.5 · Élevé (corrections : les tests et la CI
+jugent). Aucune règle agronomique, aucun calcul, aucune migration, aucun
+écran, aucun réglage de Cloudflare : seuls les parcours et leur serveur
+local changent. Point ouvert 72.
+
+**Constat.** Le lundi 30 novembre 2026, toute PR avait le job « Parcours
+navigateur » rouge (#266, run 46378369088 ; #267, run 46379467430) : P40
+mesurait « Semaine » à 4 605 px au téléphone pour un budget de 4 500, et
+P67 son premier niveau à 1 841 px pour 1 750. La page se calcule au jour
+où la suite tourne (les jours écoulés, la pluie, ce qui reste à valider) ;
+aucune horloge de test n'existait. P40 mesurait en plus « Semaine » sur la
+ferme commune, avec les créneaux que les parcours d'avant y laissent
+(15 créneaux et 4 107 px mesurés pour la PR 3 du lot S4). Reproduit en
+local à l'heure réelle : P67, 1 841 px.
+
+**Précisions** (techniques ; consignées au contrat des parcours,
+`docs/browser-journeys-contract.md`, « Reproductibilité », « Horloge
+fixée », lignes P40 et P67) :
+
+- **F1116** — L'horloge fixée. Un parcours pose le témoin
+  `horloge-des-parcours` (l'écart entre l'instant choisi et l'heure
+  réelle). Le serveur des parcours (`scripts/e2e-server.mjs`) démarre
+  l'application sur `e2e-worker.ts`, le Worker de production à une chose
+  près : une requête qui porte le témoin se joue à l'heure décalée
+  (`lib/services/journeys-clock.ts`, par l'horloge de la démonstration,
+  `runWithClockOffset` dans `lib/services/demo-clock.ts`) ; la page passe
+  le même écart au navigateur par le script de la démonstration. L'heure
+  avance ensuite au rythme réel. Le témoin n'est lu que hors production,
+  avec l'utilisateur de démonstration ; `wrangler.jsonc` garde
+  `site-worker.ts`. Sans témoin, rien ne change, et l'horloge du Worker
+  n'est même pas remplacée : les autres parcours jouent à l'heure réelle.
+- **F1117** — P67 joue à l'horloge fixée, le jeudi 26 novembre 2026 à
+  10 h, le jour où ses bornes ont été mesurées : 1 687 px, la mesure de la
+  PR 3 du lot S4, au chiffre près (premier « Valider » à 1 221 px, 19
+  choses à toucher). Le « hors jeu » d'après 23 h disparaît : le plan
+  propose toujours deux arrosages, et toutes les bornes valent. Le
+  matériel est posé au 1er janvier de l'année de l'instant fixé.
+- **F1118** — P40 mesure « Semaine » à part, sur une ferme neuve propre au
+  parcours, à l'horloge fixée, préparée comme P67 (un matériel sous abri,
+  un objectif de ferme de 20 mm, la plage ouverte, le plan calculé, deux
+  arrosages à valider) : 2 244 px. Ni le jour, ni les créneaux des
+  parcours d'avant ne la changent plus.
+
+**Ce qui ne change pas.** Les budgets (4 500 et 1 750 px) restent ceux du
+contrat : les relever serait un choix du porteur. **À savoir** : un vrai
+lundi matin, à l'heure réelle, le premier niveau de « Semaine » de la ferme
+neuve de P67 mesure 1 841 px, au-delà de sa borne ; l'horloge fixée ne le
+cache pas, elle mesure le jour du contrat. Les autres parcours restent à
+l'heure réelle, sur la ferme commune (point ouvert 48, le dimanche soir,
+toujours ouvert).
+
+**Débloque** le test daté des alertes cultures de #267 : la PR en reprend
+le changement à l'identique (`tests/db/crop-alerts.test.ts`, l'horloge du
+test figée au 17 novembre 2026), sans quoi ni l'une ni l'autre ne pouvait
+passer, le job « Application » de toute PR étant rouge le même jour.
+
+**Vérifié par** `tests/journeys-clock.test.ts` (le témoin lu, refusé
+illisible, démesuré, en production ou sans l'utilisateur de démonstration ;
+l'heure décalée dans la requête et l'heure réelle hors d'elle ; l'horloge
+non remplacée sans témoin), P67 et P40 joués seuls puis dans la suite
+complète, en local.
+
+**Numéros pris** : D-362 ; F1116 à F1118.

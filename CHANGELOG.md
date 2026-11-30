@@ -5,6 +5,19 @@ source détaillée commit par commit.
 
 ## Non publié
 
+### Corrigé (parcours navigateur dépendant du jour)
+
+- **P67 et la hauteur de « Semaine » de P40 ne dépendent plus du jour où
+  la suite tourne** (D-362, F1116 à F1118). Une horloge fixée, réservée aux
+  parcours navigateur et jamais déployée, les joue le jeudi 26 novembre
+  2026 à 10 h, le jour des mesures du contrat ; P40 mesure « Semaine » sur
+  une ferme neuve, sans les créneaux laissés par les parcours d'avant. Le
+  lundi 30 novembre 2026, ils mesuraient 1 841 et 4 605 px pour des
+  budgets de 1 750 et 4 500 ; à l'horloge fixée, 1 687 et 2 244 px. Les
+  budgets ne changent pas. Le test de l'encart des alertes cultures fige
+  aussi son horloge, comme le propose #267. Rien ne change à l'écran ni
+  dans les calculs.
+
 ### Modifié (registres : banc commun, PR 2, et mises en ligne d'A2 et d'A3)
 
 - **Le banc commun avec Tlaloc, PR 2 (passe 1), est consigné** (D-361) : la

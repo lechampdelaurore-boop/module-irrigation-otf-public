@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 28 novembre 2026.
+Dernière mise à jour : 30 novembre 2026.
 
 Ce document est le point d'entrée d'une reprise de travail. Il décrit l'état
 constaté du dépôt, pas une intention. Pour le détail fonctionnel, consulter
@@ -11,6 +11,21 @@ constaté du dépôt, pas une intention. Pour le détail fonctionnel, consulter
 Section courte à lire d'abord à la reprise (AGENTS.md, « Économie de jetons »).
 Toute PR qui change l'état du projet la met à jour ; elle ne remplace pas les
 registres, elle y renvoie.
+
+- **Parcours navigateur : l'horloge fixée, codée le 30 novembre 2026**
+  (D-362, F1116 à F1118 ; point ouvert 72), en Opus 5.5 · Élevé
+  (corrections, les tests et la CI jugent), sur la demande du coordinateur.
+  Ce lundi-là, toute PR avait « Parcours navigateur » rouge : P40 (« Semaine »
+  à 390 px, 4 605 px pour 4 500) et P67 (premier niveau, 1 841 px pour
+  1 750), la page se calculant au jour où la suite tourne. P67 et la
+  hauteur de « Semaine » de P40 jouent désormais le jeudi 26 novembre 2026
+  à 10 h, le jour des mesures du contrat (témoin `horloge-des-parcours`,
+  point d'entrée `e2e-worker.ts`, jamais déployé ; `wrangler.jsonc` garde
+  `site-worker.ts`), chacun sur une ferme neuve : 1 687 et 2 244 px. Budgets
+  inchangés ; un vrai lundi matin, le premier niveau mesure 1 841 px, ce
+  qui reste au porteur de juger. La PR reprend à l'identique le test daté
+  de #267 (alertes cultures), sans quoi ni l'une ni l'autre ne passait.
+  Contrôles : voir la PR. Fusion, puis #267 et #266 se remettent à jour.
 
 - **Banc commun avec Tlaloc, PR 2 (passe 1) fusionnée sur le dépôt commun le
   28 novembre 2026 à 22 h 45, et mises en ligne consignées** (D-361 ;
@@ -11532,6 +11547,18 @@ Non vérifié : sa ferme réelle, un vrai téléphone.
    `fix/parcours-minuit`) : les trois échecs reproduits sur `main`, verts
    avec la correction. **Fermé le 28 novembre 2026** : #259 fusionnée à
    14 h 36, en ligne à 15 h 28 (run 46150424037, les cinq jobs verts).
+72. 🟡 **Ouvert le 30 novembre 2026 par #266 et #267** (runs 46378369088
+   et 46379467430) : un lundi, « Parcours navigateur » était rouge sur
+   toute branche, P40 mesurant « Semaine » à 4 605 px au téléphone pour
+   4 500, P67 son premier niveau à 1 841 px pour 1 750 ; la page se
+   calcule au jour où la suite tourne, et P40 la mesurait avec les
+   créneaux laissés par les parcours d'avant. Le même jour, « Application »
+   était rouge sur toute branche (le test daté des alertes cultures, que
+   #267 corrige). **Corrigé en branche le 30 novembre 2026** (D-362,
+   F1116 à F1118, `fix/horloge-des-parcours`) : l'horloge fixée des
+   parcours, P67 et la hauteur de « Semaine » de P40 sur une ferme neuve à
+   l'instant des mesures ; le test daté repris de #267. Se ferme à la mise
+   en ligne.
 
 ## Procédure de reprise rapide
 
