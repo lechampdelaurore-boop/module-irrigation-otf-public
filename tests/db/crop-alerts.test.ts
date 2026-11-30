@@ -286,7 +286,10 @@ test('une panne du service de notification est enregistrée comme échec, sans l
   assert.equal(logged[0]?.event, 'crop_alert_evaluation_failed');
 });
 
-test('l’encart : la carotte rattachée et l’endive à rattacher, le gel qui se confirmerait, l’historique avec ses valeurs ; rien de A chez B', async () => {
+test('l’encart : la carotte rattachée et l’endive à rattacher, le gel qui se confirmerait, l’historique avec ses valeurs ; rien de A chez B', async (context) => {
+  // L'endive de la ferme de démonstration est posée sur des semaines de 2026 (jusqu'à la 48e) :
+  // l'horloge est figée en plein milieu de sa présence pour que le test ne dépende plus du jour où il tourne.
+  context.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-17T12:00:00.000Z') });
   const now = new Date();
   const today = dateKeyInTimeZone(now);
   const season = Number(today.slice(0, 4));
