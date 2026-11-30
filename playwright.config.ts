@@ -40,7 +40,9 @@ export default defineConfig({
     { name: 'telephone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: false } },
   ],
   webServer: {
-    command: 'node scripts/reset-local-database.mjs && node node_modules/vinext/dist/cli.js dev --host 127.0.0.1 --port ' + PORT,
+    // La base remise à zéro, puis l'application sur le point d'entrée des parcours
+    // (`e2e-worker.ts`), le Worker de production et l'horloge fixée (scripts/e2e-server.mjs).
+    command: `node scripts/e2e-server.mjs ${PORT}`,
     url: READY_URL,
     reuseExistingServer: false,
     timeout: 180_000,
