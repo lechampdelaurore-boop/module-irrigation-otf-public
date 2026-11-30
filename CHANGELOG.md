@@ -18,6 +18,20 @@ source détaillée commit par commit.
   aussi son horloge, comme le propose #267. Rien ne change à l'écran ni
   dans les calculs.
 
+### Modifié (registres : banc commun, PR 2, et mises en ligne d'A2 et d'A3)
+
+- **Le banc commun avec Tlaloc, PR 2 (passe 1), est consigné** (D-361) : la
+  PR n° 18 du dépôt commun est fusionnée le 28 novembre 2026 ; les saisons
+  2009, 2013 et 2019 sont rejouées et jugées par le moteur commun. Les mises
+  en ligne d'A2 (#264, 18 h 57) et d'A3 (#265, 20 h 01) et la recette de HR3
+  sont consignées. Registres seuls : aucun écran, aucun calcul, aucun
+  contrôle rejoué. Les PR n° 20 à 23 du dépôt commun (heures réelles des
+  arrosages, eau sans créneau par planche, passe 2 omise et dite) sont
+  fusionnées le 29 novembre ; reste la lecture agronomique et la réponse de
+  Nicolas sur les compléments d'été de Tlaloc. Le 30 novembre, le porteur
+  valide la relecture agronomique du banc et abandonne la mesure du
+  démarrage à froid.
+
 ### Modifié (accélérer le site, A3 : « Aujourd'hui » s'ouvre plus vite)
 
 - **« Aujourd'hui » s'ouvre plus vite** (D-360, F1111 à F1115) : la page lit
