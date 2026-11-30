@@ -15,7 +15,10 @@ registres, elle y renvoie.
 - **Banc commun avec Tlaloc, PR 2 (passe 1) fusionnée sur le dépôt commun le
   28 novembre 2026 à 22 h 45, et mises en ligne consignées** (D-361 ;
   roadmap lignes 24 ter, 37, 38 et section 6 ter ; registres seuls, aucun
-  code du module changé, aucun contrôle rejoué). PR n° 18 du dépôt commun
+  code du module changé, aucun contrôle rejoué). Les PR n° 20 à 23 du dépôt
+  commun (heures réelles, eau sans créneau, passe 2 omise et dite) sont
+  fusionnées le 29 novembre ; reste la lecture agronomique et la réponse de
+  Nicolas sur les compléments d'été de Tlaloc. PR n° 18 du dépôt commun
   `moteur-hydrique-commun-public` (`0ee7e24`, approuvée par Nicolas, contrôles
   verts) : les saisons 2009, 2013 et 2019 rejouées, chaque côté jugé par le
   moteur commun ; côté OTF, l'objectif du lundi = l'ETM de la semaine + le

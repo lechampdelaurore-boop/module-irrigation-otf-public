@@ -12,7 +12,10 @@ source détaillée commit par commit.
   2009, 2013 et 2019 sont rejouées et jugées par le moteur commun. Les mises
   en ligne d'A2 (#264, 18 h 57) et d'A3 (#265, 20 h 01) et la recette de HR3
   sont consignées. Registres seuls : aucun écran, aucun calcul, aucun
-  contrôle rejoué.
+  contrôle rejoué. Les PR n° 20 à 23 du dépôt commun (heures réelles des
+  arrosages, eau sans créneau par planche, passe 2 omise et dite) sont
+  fusionnées le 29 novembre ; reste la lecture agronomique et la réponse de
+  Nicolas sur les compléments d'été de Tlaloc.
 
 ### Modifié (accélérer le site, A3 : « Aujourd'hui » s'ouvre plus vite)
 

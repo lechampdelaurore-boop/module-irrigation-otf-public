@@ -13582,9 +13582,14 @@ Tlaloc 0, 0 et 0. L'eau perdue d'été de Tlaloc (un fond et deux compléments
 de 7 à 8 mm) est nommée « conduite du plan », non corrigée ; la question est
 posée à Nicolas.
 
-**Reste.** Lire les heures réelles des arrosages dans le juge horaire (6 h et
-13 h pendant 5 minutes pour l'instant), puis la passe 2 avec les prévisions
-archivées. Réglage du code du banc : Opus 5.5 · Élevé (roadmap ligne 76).
+**Suite du 29 novembre 2026 (PR n° 20 à 23 du dépôt commun, toutes
+fusionnées, `main` du dépôt commun en `7bdd8bd`).** #20 : le juge horaire lit
+les heures réelles des arrosages (et le `mm_sol` n'est plus réduit deux fois
+pour Tlaloc) ; #21 : l'eau sans créneau est comptée par planche ; #22 : la
+somme des planches égale l'eau sans créneau ; #23 : la passe 2 est omise et
+dite dans chaque rapport. **Reste** : la lecture agronomique (François) et la
+réponse de Nicolas sur les compléments d'été de Tlaloc sous abri. Le code du
+banc est terminé.
 
 **Mises en ligne consignées avec elle** : A2 (#264, D-359) en ligne le
 28 novembre 2026 à 18 h 57 et A3 (#265, D-360) à 20 h 01, mesurées en ligne
