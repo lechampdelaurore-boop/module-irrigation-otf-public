@@ -8119,7 +8119,8 @@ code ensemble s'ils touchent deux dépôts.
    écart, sans échec et sans planche laissée de côté sur la ferme réelle ;
    PR 3 (l'ancien code retiré) après une semaine sur le moteur sans écart.
    Un écart arrête la suite et se présente au porteur avec les deux valeurs.
-   La PR 2 est faite le 24 novembre 2026 (D-301).
+   La PR 2 est faite le 24 novembre 2026 (D-301), la PR 3 le 1er décembre
+   2026 (D-363).
 7. La copie du moteur vient du dossier `dist/` de la branche principale du
    dépôt commun : la PR 1 s'y est recalée le soir même, sur `a36ca0d`
    (v0.3.0, après la fusion des PR n° 11 à 14), ses preuves rejouées.
@@ -13668,3 +13669,60 @@ non remplacée sans témoin), P67 et P40 joués seuls puis dans la suite
 complète, en local.
 
 **Numéros pris** : D-362 ; F1116 à F1118.
+
+## D-363 — L'ancien calcul de la jauge est retiré (fusion des moteurs, étape 3, PR 3)
+
+Date : 1er décembre 2026. Statut : la PR 3 du plan de la fusion validé par
+le porteur (D-270, décision 6 ; contrat
+`docs/shared-engine-adapter-contract.md`), après la lecture de la semaine
+faite avec son accord (« Vas-y. », le 1er décembre 2026 à 18 h 04) ;
+réglage : Opus 5.5 · Max (MC-26).
+
+**Contexte.** Depuis la PR 2 (#184, en ligne le 24 novembre 2026 à 10 h 17),
+la jauge est calculée par le moteur commun ; l'ancien calcul restait derrière
+l'interrupteur, rejoué par le second passage des tests et chaque matin au
+journal. Le contrat fixe son retrait après une semaine sur `commun` sans
+écart, lue au journal comme les trois matins de la PR 2.
+
+**La semaine.** Les sept matins du 25 novembre au 1er décembre 2026 (vers
+6 h 15), lus le 1er décembre 2026 vers 18 h 10 au journal du Worker
+(« Observability », sept derniers jours), dans le Chrome du porteur, en
+lecture seule, l'onglet refermé ensuite : chaque matin, 164 planches
+comparées, 5 740, 5 576, 5 412, 5 248, 5 084, 6 068 puis 5 904 jours,
+aucun jour avec un écart, aucun échec, aucune planche laissée de côté, au
+niveau `info`, moteur 0.3.0 ; le plus grand écart, 1,4e-14 mm les quatre
+premiers matins puis 2,8e-14 mm, n'est que l'arrondi des nombres de
+l'ordinateur, sous la tolérance de 0,01 mm. Aucune ligne
+`soil_reserve_day_record_failed` sur les sept jours.
+
+**Décision.** L'ancien calcul est retiré. Partent : l'interrupteur
+`GAUGE_ENGINE` (`lib/domain/soil-reserve/gauge-switch.ts`) ; l'ancien bilan
+à un compartiment de `lib/domain/soil-reserve/gauge.ts` (le calcul des jours
+de culture et de couvert par le module) et ce qui ne servait qu'à lui dans
+le calcul d'un jour (la pluie d'une culture sous paillage plastique, la
+capacité inconnue d'une culture, le même plein gardé d'un jour de culture à
+l'autre) : le calcul d'un jour ne sert plus qu'au sol nu ; la comparaison du
+matin (`lib/domain/soil-reserve/gauge-comparison.ts`, la ligne
+`soil_reserve_engine_comparison`) ; le second passage des tests
+(`pnpm test:jauge-ancien-calcul`) ; le tirage au hasard et son script de
+comparaison. Les deux services du matin (`lib/services/soil-reserve-record.ts`,
+`lib/services/soil-reserve-view.ts`) reprennent exactement leur forme d'avant
+la PR 1. Restent au module, comme le veut le contrat (MC-18) : le sol nu et
+ses deux compartiments, l'ETM et la consommation d'un couvert, la forme du
+jour, le choix des observations, les raisons d'une jauge inconnue.
+
+**Ce qui change.** Aucun chiffre : la jauge rend les mêmes jours, au bit près
+(« Preuve de fin de la PR 3 » au contrat : 20 000 planches tirées au hasard,
+437 355 jours, la même empreinte avant et après ; les cas O01 à O10 et les
+cas limites, la même sortie). Le matin n'écrit plus la ligne de comparaison
+au journal et ne refait plus l'ancien calcul.
+
+**Reste.** Rien pour l'étape 3 de la fusion. Ne changent pas : D-028, D-047,
+D-053, D-270, D-301. Aucune migration. Aucune question de budget.
+
+**Mises en ligne consignées avec elle** : #268 (D-362), fusionnée le
+30 novembre 2026 à 11 h 48, en ligne à 12 h 29 (run 46403372531) ; #266
+(D-361), fusionnée à 12 h 38, en ligne à 13 h 28 (run 46411157454) ; les
+cinq jobs verts, vérifiés un par un.
+
+**Numéros pris** : D-363.

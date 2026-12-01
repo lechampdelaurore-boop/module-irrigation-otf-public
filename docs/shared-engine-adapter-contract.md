@@ -112,7 +112,10 @@ au porteur avec la PR qui bascule l'interrupteur, avec les deux valeurs.
 
 `GAUGE_ENGINE` (`lib/domain/soil-reserve/gauge-switch.ts`) choisit le calcul
 de la jauge : `module`, l'ancien code, ou `commun`, le moteur. L'ancien code
-reste tel quel tant que l'égalité n'est pas prouvée. Une PR par bloc :
+reste tel quel tant que l'égalité n'est pas prouvée. Une PR par bloc (depuis
+la PR 3, le 1er décembre 2026, l'interrupteur, l'ancien code et la
+comparaison du matin sont retirés ; ce qui suit garde la trace des trois
+PR) :
 
 1. **PR 1** : le moteur figé, l'adaptateur, l'interrupteur sur `module` :
    **rien ne change en ligne**. La preuve :
@@ -158,7 +161,21 @@ reste tel quel tant que l'égalité n'est pas prouvée. Une PR par bloc :
    celui de l'interrupteur ; la ligne du matin dit désormais
    `"reference":"commun","compared":"module"`.
 3. **PR 3** : l'ancien code et la comparaison du matin retirés, après une
-   semaine sur `commun` sans écart.
+   semaine sur `commun` sans écart. **Faite le 1er décembre 2026** (D-363),
+   après les matins du 25 novembre au 1er décembre 2026, lus le 1er décembre
+   au journal du Worker : chaque matin 164 planches, 5 740, 5 576, 5 412,
+   5 248, 5 084, 6 068 puis 5 904 jours comparés, aucun écart, aucun échec,
+   aucune planche laissée de côté (le plus grand écart : 2,8e-14 mm), et
+   aucun enregistrement du jour en échec (`soil_reserve_day_record_failed`).
+   Partent l'interrupteur, l'ancien bilan à un compartiment de `gauge.ts`
+   (le calcul des jours de culture et
+   de couvert par le module, et ce qui ne servait qu'à lui), la comparaison
+   du matin (`gauge-comparison.ts`, la ligne
+   `soil_reserve_engine_comparison`), le second passage des tests
+   (`pnpm test:jauge-ancien-calcul`), le tirage au hasard
+   (`tests/support/soil-reserve-draw.ts`) et son script
+   (`scripts/shared-engine-compare.ts`). Le bilan à un compartiment n'est
+   plus calculé que par le moteur ; le sol nu reste au module (MC-18).
 
 Un écart trouvé en chemin arrête la suite : il est listé et présenté au
 porteur avec les deux valeurs, jamais corrigé en silence (plan de la fusion,
@@ -237,7 +254,9 @@ l'interrupteur, l'égalité sur 600 planches tirées au hasard, les passages,
 les deux données impossibles, le bilan du matin) et
 `tests/db/soil-reserve-engine-comparison.test.ts` (la comparaison du matin
 sur une ferme de test, sa ligne au journal) ; le tirage est dans
-`tests/support/soil-reserve-draw.ts`.
+`tests/support/soil-reserve-draw.ts`. La PR 3 retire l'interrupteur,
+l'égalité, le bilan du matin, le second fichier et le tirage ; restent la
+copie figée, les passages et les deux données impossibles.
 
 ## Preuve de fin de la PR 2
 
@@ -251,3 +270,27 @@ node --experimental-strip-types --import ./tests/support/register.mjs scripts/sh
 node --experimental-strip-types --import ./tests/support/register.mjs scripts/shared-engine-cases.ts --json
 node --experimental-strip-types --import ./tests/support/register.mjs --import ./tests/support/jauge-ancien-calcul.mjs scripts/shared-engine-cases.ts --json
 ```
+
+## Preuve de fin de la PR 3
+
+La jauge rend exactement les mêmes jours avant et après le retrait. Sur les
+20 000 planches tirées au hasard de la PR 1 (graines 1 à 10, 2 000 par
+graine, 437 355 jours : cultures, couverts et sol nu mêlés, passages dans
+les deux sens, départs par une observation et par un apport, dépose d'une
+bâche imperméable, abri, changements d'heure), l'empreinte SHA-256 de tous
+les jours rendus par `bedSoilReserve`, chaque grandeur écrite en entier et
+les clés triées, est la même sur `main` avant la PR et sur la PR :
+`738e321e274dc2fc1b0848ac144edcd876e05218c201fe0f0c15611386a72b1a`. Le
+script de cette empreinte est collé dans la PR, le tirage étant retiré avec
+elle ; il se rejoue sur le commit d'avant. Le script de l'étape 1 rend la
+même sortie, octet pour octet, avant et après :
+
+```text
+node --experimental-strip-types --import ./tests/support/register.mjs scripts/shared-engine-cases.ts --json
+```
+
+`pnpm lint`, `pnpm typecheck`, `pnpm test` (un passage et les trois
+d'isolation : il n'y a plus d'autre calcul à rejouer), `pnpm build` et
+`pnpm knip` réussis ; `pnpm push:check`, `pnpm weather:check`,
+`pnpm site:check` et `pnpm e2e` sans rapport (ni l'écran, ni les chiffres,
+ni les Workers à part ne changent), joués par la CI.

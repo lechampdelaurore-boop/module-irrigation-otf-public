@@ -5,6 +5,19 @@ source détaillée commit par commit.
 
 ## Non publié
 
+### Retiré (l'ancien calcul de la jauge)
+
+- **L'ancien calcul de la jauge de la réserve du sol est retiré** (fusion
+  des moteurs, étape 3, PR 3 ; D-363, D-270) : depuis le 24 novembre 2026,
+  la jauge est calculée par le moteur hydrique commun, et une semaine de
+  matins sans écart l'a confirmé (25 novembre au 1er décembre 2026, lue au
+  journal). Partent l'interrupteur, l'ancien bilan à un compartiment, la
+  comparaison de chaque matin et le second passage des tests. Aucun chiffre
+  ne change : la jauge rend les mêmes jours, au bit près, sur
+  20 000 planches tirées au hasard. Le sol nu reste calculé par le module.
+- En ligne le 30 novembre 2026 : #268 à 12 h 29 (run 46403372531) et #266
+  à 13 h 28 (run 46411157454), cinq jobs verts chacune.
+
 ### Corrigé (parcours navigateur dépendant du jour)
 
 - **P67 et la hauteur de « Semaine » de P40 ne dépendent plus du jour où

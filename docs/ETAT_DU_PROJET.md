@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 30 novembre 2026.
+Dernière mise à jour : 1er décembre 2026.
 
 Ce document est le point d'entrée d'une reprise de travail. Il décrit l'état
 constaté du dépôt, pas une intention. Pour le détail fonctionnel, consulter
@@ -12,6 +12,30 @@ Section courte à lire d'abord à la reprise (AGENTS.md, « Économie de jetons 
 Toute PR qui change l'état du projet la met à jour ; elle ne remplace pas les
 registres, elle y renvoie.
 
+- **L'ancien calcul de la jauge retiré le 1er décembre 2026** (D-363 ;
+  fusion des moteurs, étape 3, PR 3 sur 3 ; roadmap ligne 24 quater et
+  section 6 quater), en Opus 5.5 · Max (MC-26), après la semaine lue au
+  journal avec l'accord du porteur : les sept matins du 25 novembre au
+  1er décembre 2026, chacun sur 164 planches et de 5 084 à 6 068 jours,
+  sans écart (le plus grand : 2,8e-14 mm), sans échec ni planche laissée
+  de côté, et aucun enregistrement du jour en échec. Partent
+  l'interrupteur, l'ancien bilan à un compartiment, la comparaison du matin
+  et le second passage des tests ; la jauge rend les mêmes jours au bit
+  près (20 000 planches tirées au hasard, 437 355 jours, la même empreinte
+  avant et après ; O01 à O10 et les cas limites, la même sortie).
+  **L'étape 3 de la fusion des moteurs est faite.** Contrôles du
+  1er décembre 2026 : état de départ sur `main` (`a54643f`), `pnpm lint`,
+  `pnpm typecheck` et `pnpm test` réussis (2 964 tests, les trois passages
+  d'isolation de 799 tests, puis les 2 964 sur l'ancien calcul) ; après
+  le retrait, `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 958 tests, puis
+  les trois passages d'isolation de 796 tests), `pnpm build` et `pnpm knip`
+  réussis ; `main` n'a pas bougé depuis. `pnpm push:check`, `pnpm weather:check`,
+  `pnpm site:check` et `pnpm e2e` omis, sans rapport (ni l'écran, ni les
+  chiffres, ni les Workers à part ne changent), joués par la CI. Consigne
+  les mises en ligne de **#268** (D-362 ; fusionnée le 30 novembre 2026 à
+  11 h 48, **en ligne à 12 h 29**, run 46403372531) et de **#266** (D-361 ;
+  fusionnée à 12 h 38, **en ligne à 13 h 28**, run 46411157454), les cinq
+  jobs verts, vérifiés un par un.
 - **Parcours navigateur : l'horloge fixée, codée le 30 novembre 2026**
   (D-362, F1116 à F1118 ; point ouvert 72), en Opus 5.5 · Élevé
   (corrections, les tests et la CI jugent), sur la demande du coordinateur.
@@ -25,7 +49,9 @@ registres, elle y renvoie.
   inchangés ; un vrai lundi matin, le premier niveau mesure 1 841 px, ce
   qui reste au porteur de juger. La PR reprend à l'identique le test daté
   de #267 (alertes cultures), sans quoi ni l'une ni l'autre ne passait.
-  Contrôles : voir la PR. Fusion, puis #267 et #266 se remettent à jour.
+  Contrôles : voir la PR. Fusionnée (#268) et en ligne le 30 novembre 2026
+  (consigné plus haut) ; #266 fusionnée ensuite, #267 fermée sans fusion,
+  son test repris par #268.
 
 - **Banc commun avec Tlaloc, PR 2 (passe 1) fusionnée sur le dépôt commun le
   28 novembre 2026 à 22 h 45, et mises en ligne consignées** (D-361 ;
@@ -1342,8 +1368,9 @@ registres, elle y renvoie.
   Worker à part ne change) ; `pnpm e2e` joué par la CI. Mise en ligne de
   #183 (D-300) consignée ici : fusionnée le 22 novembre 2026 à 19 h 32,
   **en ligne à 20 h 04** (run 45055688184 vérifié job par job : les cinq
-  jobs verts). Reste : la PR 3 (l'ancien calcul retiré) après une semaine
-  sur le moteur sans écart, lue au journal.
+  jobs verts). **PR 3 faite le 1er décembre 2026** (D-363, voir plus
+  haut) : l'ancien calcul retiré après une semaine sans écart, lue au
+  journal.
 - **La page de confidentialité ne promet plus de relecture juridique,
   corrigée le 22 novembre 2026** (D-300, sur le « oui » du porteur à
   18 h 35), en Opus 5.5 · Élevé, le réglage de code de la 4.8 : sa note dit
@@ -3158,8 +3185,9 @@ registres, elle y renvoie.
   par la CI. **En ligne le 22 novembre 2026 à 3 h 39** (#158, fusionnée à
   3 h 09, run 44974783445 vérifié job par job : les cinq jobs verts). **PR 2
   faite le 24 novembre 2026** (D-301, voir plus haut) : la jauge passe au
-  moteur commun après trois matins sans écart. Reste : la PR 3 (l'ancien
-  calcul retiré) après une semaine sur le moteur sans écart.
+  moteur commun après trois matins sans écart. **PR 3 faite le
+  1er décembre 2026** (D-363, voir plus haut) : l'ancien calcul retiré
+  après une semaine sur le moteur sans écart.
 - **Quatre extensions closes sur le mot du porteur le 14 novembre 2026 à
   22 h 30** (D-118) : la réserve du sol (5 ter), le besoin en eau par
   culture et par stade (5 quater), les alertes météo par culture (5
