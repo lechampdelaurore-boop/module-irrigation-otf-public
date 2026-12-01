@@ -18,7 +18,6 @@ import {
 } from './bare-soil.ts';
 import { engineRun, type EngineDay } from './gauge-engine.ts';
 import { dayShape, soilCrops, surfaceStateOf, type DayShape, type GaugeMode, type SoilCrop } from './gauge-shape.ts';
-import { GAUGE_ENGINE, type GaugeEngine } from './gauge-switch.ts';
 import { cropThresholdPercent, thresholdMm, type RootingProfile } from './rooting.ts';
 import { PERCENT, resolveBedSoil, soilSettingsOn, type ResolvedSoil, type SoilRecord, type SoilSettings, type SoilSettingsRevision } from './soil.ts';
 
@@ -35,6 +34,10 @@ import { PERCENT, resolveBedSoil, soilSettingsOn, type ResolvedSoil, type SoilRe
  * données, jamais inventée (D-003) ; estimée avant aujourd'hui, prévue
  * ensuite (D-006). C'est une information : elle n'entre ni dans le besoin,
  * ni dans le planning, ni dans la dose (D-028, D-047).
+ *
+ * Le bilan à un compartiment (planche cultivée, engrais vert, enherbée) est
+ * calculé par le moteur hydrique commun (D-270, D-301) ; le sol nu et ses
+ * deux compartiments restent au module (MC-18).
  */
 
 type RainNature = 'gauge' | 'reanalysis' | 'estimated' | 'forecast';
@@ -119,52 +122,16 @@ export type SoilReserveDay = {
 
 type Carry = { mode: GaugeMode; capacityMm: number; stateMm: number; bare: BareSoilState | null; geometry: BareSoilGeometry | null; surfaceState: SurfaceState | null };
 
-/**
- * La jauge d'une planche sur les jours suivis, par le calcul que choisit
- * l'interrupteur (docs/shared-engine-adapter-contract.md) : l'ancien calcul
- * du module, ou le moteur commun.
- */
-export function bedSoilReserve(input: BedSoilInput, engine: GaugeEngine = GAUGE_ENGINE): SoilReserveDay[] {
-  return engine === 'commun' ? sharedEngineSoilReserve(input) : moduleSoilReserve(input);
-}
-
-/** L'ancien calcul de la jauge, gardé tel quel jusqu'à la preuve d'égalité. */
-function moduleSoilReserve(input: BedSoilInput): SoilReserveDay[] {
-  const result: SoilReserveDay[] = [];
-  let carry: Carry | null = null;
-  let reason: UnknownReason = { kind: 'not-started' };
-  let lastCropDate: string | null = null;
-  for (const water of input.waterDays) {
-    const date = water.date;
-    const soil = resolveBedSoil(input.soilRecords, input.bed, date);
-    const settings = soilSettingsOn(input.settings, date);
-    const hasCrop = water.status !== 'no-crop';
-    const surface = hasCrop ? null : surfaceStateOf(input, water, date, lastCropDate);
-    if (hasCrop) lastCropDate = date;
-    if (soil === null) {
-      result.push(emptyDay(input, water, { kind: 'no-soil' }));
-      carry = null;
-      reason = { kind: 'not-started' };
-      continue;
-    }
-    const day = computeDay({ input, water, soil, settings, surface, carry, reason });
-    result.push(day.output);
-    carry = day.carry;
-    reason = day.reason;
-  }
-  return result;
-}
-
 type Surface = { state: SurfaceState; declared: boolean; since: string | null };
 type Frame = { water: BedWaterDay; soil: ResolvedSoil | null; settings: SoilSettings; surface: Surface | null };
 
 /**
- * La jauge par le moteur commun : les jours à un compartiment (cultures,
- * engrais verts, enherbée) passent au moteur par tronçons ; le sol nu et les
- * jours sans sol restent au module, qui fait le lien entre les tronçons
- * (docs/shared-engine-adapter-contract.md, « Les passages »).
+ * La jauge d'une planche sur les jours suivis : les jours à un compartiment
+ * (cultures, engrais verts, enherbée) passent au moteur commun par tronçons ;
+ * le sol nu et les jours sans sol restent au module, qui fait le lien entre
+ * les tronçons (docs/shared-engine-adapter-contract.md, « Les passages »).
  */
-function sharedEngineSoilReserve(input: BedSoilInput): SoilReserveDay[] {
+export function bedSoilReserve(input: BedSoilInput): SoilReserveDay[] {
   const frames = bedFrames(input);
   const observations = input.observations
     .filter((observation) => coversBed(input, observation))
@@ -182,9 +149,9 @@ function sharedEngineSoilReserve(input: BedSoilInput): SoilReserveDay[] {
       index += 1;
       continue;
     }
-    if (!oneCompartment(frames[index])) {
+    if (surface !== null && surfaceStateModel(surface.state) === 'two-compartments') {
       // Le sol nu et ses deux compartiments restent au module (MC-18).
-      const day = computeDay({ input, water, soil, settings, surface, carry, reason });
+      const day = computeBareSoilDay({ input, water, soil, settings, surface, carry, reason });
       result.push(day.output);
       carry = day.carry;
       reason = day.reason;
@@ -304,111 +271,100 @@ function dayFrame(context: Omit<DayContext, 'carry' | 'reason'>): DayFrame {
   return { mode, shape, base, mulched };
 }
 
-function computeDay(context: DayContext): { output: SoilReserveDay; carry: Carry | null; reason: UnknownReason } {
+/**
+ * Un jour de sol nu, à deux compartiments (FAO-56, chapitre 7 ; nue, bâchée,
+ * paillée, engrais vert détruit), calculé par le module hors du moteur commun
+ * (MC-18) : il part de l'état de la veille, qui garde son % du plein, d'une
+ * observation, ou d'un jour d'apports qui remplit la planche.
+ */
+function computeBareSoilDay(context: DayContext & { surface: Surface }): { output: SoilReserveDay; carry: Carry | null; reason: UnknownReason } {
   const { input, water, settings, surface } = context;
   const date = water.date;
-  const { mode, shape, base, mulched } = dayFrame(context);
+  const { shape, base } = dayFrame(context);
+  const { geometry } = shape;
+  // Un jour de sol nu a toujours ses deux compartiments (gauge-shape.ts).
+  if (geometry === null) throw new RangeError(`jauge : jour de sol nu ${date} sans ses deux compartiments`);
 
   // Changement de capacité : la jauge garde son % du plein (règle 7, passages entre culture et sol nu).
-  let start = context.carry === null || shape.capacityMm === null ? null : carried(context.carry, shape, surface?.state ?? null);
+  let start = context.carry === null ? null : carried(context.carry, geometry, surface.state);
 
   // Le jour d'une observation ne compte qu'après son heure.
   const { from, to } = dayBounds(date);
   const observation = latestObservation(input, date);
   let fraction = 1;
   let restart: SoilReserveDay['restart'] = null;
-  if (observation !== null && shape.capacityMm !== null) {
+  if (observation !== null) {
     const observedAt = Date.parse(observation.observedAt);
     fraction = Math.max(0, Math.min(1, (to - observedAt) / (to - from)));
-    start = fromFullness(shape, observation.percent / PERCENT);
+    start = fromFullness(geometry, observation.percent / PERCENT);
     restart = 'observation';
   }
-  const irrigationFrom = observation !== null && restart === 'observation' ? Date.parse(observation.observedAt) : from;
+  const irrigationFrom = observation === null ? from : Date.parse(observation.observedAt);
   const irrigationMm = irrigationBetween(input.irrigations, irrigationFrom, to);
 
-  // Les données du jour : la pluie (sauf sous abri ou bâche imperméable) et la consommation.
-  const rain = rainOfDay(input, date, mode, surface?.state ?? null, mulched ? settings.plasticMulchRainShare : 1);
-  const consumption = consumptionOfDay(water, mode, surface?.state ?? null, settings, shelterFactorOn(input.waterSettings, date));
-  const gap = dataGap(date, rain, consumption, shape.capacityMm);
+  // Les données du jour : la pluie (sauf sous abri ou bâche imperméable) et l'ET0 de l'évaporation.
+  const rain = rainOfDay(input, date, surface.state);
+  const consumption = consumptionOfDay(water, 'bare', surface.state, settings, shelterFactorOn(input.waterSettings, date));
+  const gap = dataGap(date, rain, consumption);
   const rainMm = rain.mm === null ? null : rain.mm * fraction;
   const known = { ...base, rainMm, rainNature: rain.nature, irrigationMm, consumptionMm: consumption.mm === null ? null : consumption.mm * fraction, observation: restart ? observation : null, fraction };
+  const inflowMm = (rainMm ?? 0) + irrigationMm;
 
   if (gap !== null || start === null) {
     // Inconnue : elle repart à la fin d'un jour d'apports qui remplit la planche.
-    const fillMm = shape.capacityMm === null ? null : shape.geometry ? bareSoilFillMm(shape.geometry) : shape.capacityMm;
-    const inflow = (rainMm ?? 0) + irrigationMm;
-    const full = fillMm !== null && inflow >= fillMm ? fromFullness(shape, 1) : null;
-    if (full !== null && fillMm !== null) {
-      const output = finish({ ...known, restart: 'inflow' }, shape, full, Math.max(0, inflow - fillMm));
-      return { output, carry: toCarry(output, shape, surface?.state ?? null), reason: { kind: 'not-started' } };
+    const fillMm = bareSoilFillMm(geometry);
+    if (inflowMm >= fillMm) {
+      const output = finish({ ...known, restart: 'inflow' }, shape, fromFullness(geometry, 1), Math.max(0, inflowMm - fillMm));
+      return { output, carry: toCarry(output, shape, surface.state), reason: { kind: 'not-started' } };
     }
     // Un trou de données se nomme dès qu'il y avait de quoi partir : un état
-    // de la veille, ou une observation du jour qui n'a pas pu servir faute de
-    // capacité — une culture sans Kc ou sans stade (précision de la PR 3b).
-    const unknown = gap !== null && (start !== null || context.carry !== null || observation !== null) ? gap : context.reason;
+    // de la veille ou une observation du jour ; sinon la raison d'avant reste.
+    const unknown = gap !== null && start !== null ? gap : context.reason;
     return { output: { ...known, startMm: null, unknown, restart: null }, carry: null, reason: unknown };
   }
 
-  const inflowMm = (rainMm ?? 0) + irrigationMm;
-  const consumed = (consumption.mm ?? 0) * fraction;
-  if (shape.geometry !== null && start.bare !== null) {
-    const bareDay = bareSoilDay({
-      geometry: shape.geometry,
-      previous: start.bare,
-      inflowMm,
-      et0Mm: water.et0?.mm ?? 0,
-      shelterFactor: shelterFactorOn(input.waterSettings, date),
-      evaporationShare: evaporationShare(surface?.state ?? 'bare', settings.surface),
-      fraction,
-    });
-    const output = finish(
-      { ...known, consumptionMm: bareDay.evaporationMm, startMm: start.mm, bareStart: start.bare, restart },
-      shape,
-      { mm: bareSoilGauge(shape.geometry, bareDay.state), bare: bareDay.state },
-      bareDay.drainageMm,
-    );
-    return { output, carry: toCarry(output, shape, surface?.state ?? null), reason: { kind: 'not-started' } };
-  }
-  const capacity = shape.capacityMm ?? 0;
-  const balance = start.mm + inflowMm - consumed;
+  const bareDay = bareSoilDay({
+    geometry,
+    previous: start.bare,
+    inflowMm,
+    et0Mm: water.et0?.mm ?? 0,
+    shelterFactor: shelterFactorOn(input.waterSettings, date),
+    evaporationShare: evaporationShare(surface.state, settings.surface),
+    fraction,
+  });
   const output = finish(
-    { ...known, startMm: start.mm, restart },
+    { ...known, consumptionMm: bareDay.evaporationMm, startMm: start.mm, bareStart: start.bare, restart },
     shape,
-    { mm: Math.min(capacity, Math.max(0, balance)), bare: null },
-    Math.max(0, balance - capacity),
+    { mm: bareSoilGauge(geometry, bareDay.state), bare: bareDay.state },
+    bareDay.drainageMm,
   );
-  return { output, carry: toCarry(output, shape, surface?.state ?? null), reason: { kind: 'not-started' } };
+  return { output, carry: toCarry(output, shape, surface.state), reason: { kind: 'not-started' } };
 }
 
-type GaugeState = { mm: number; bare: BareSoilState | null };
+/** L'état d'une planche sans culture : la jauge, en mm, et ses deux compartiments. */
+type GaugeState = { mm: number; bare: BareSoilState };
 
-/** L'état du début du jour quand la capacité ou le mode changent : la jauge garde son % du plein. */
-function carried(carry: Carry, shape: DayShape, surfaceState: SurfaceState | null): GaugeState | null {
-  if (shape.capacityMm === null) return null;
-  if (shape.geometry !== null && carry.geometry !== null && carry.bare !== null) {
-    if (sameGeometry(shape.geometry, carry.geometry)) {
-      // À la dépose d'une bâche imperméable, une surface restée humide sous le plastique repart mouillée.
-      if (carry.surfaceState === 'impermeable-tarp' && surfaceState !== 'impermeable-tarp' && carry.bare.depletionMm <= shape.geometry.rewMm) {
-        const bare = { ...carry.bare, depletionMm: 0 };
-        return { mm: bareSoilGauge(shape.geometry, bare), bare };
-      }
-      return { mm: carry.stateMm, bare: carry.bare };
+/**
+ * L'état du début d'un jour de sol nu : celui de la veille, quand elle était
+ * déjà de sol nu sur les mêmes compartiments ; sinon (après un tronçon du
+ * moteur, ou des compartiments qui changent), la jauge garde son % du plein.
+ */
+function carried(carry: Carry, geometry: BareSoilGeometry, surfaceState: SurfaceState): GaugeState {
+  if (carry.geometry !== null && carry.bare !== null && sameGeometry(geometry, carry.geometry)) {
+    // À la dépose d'une bâche imperméable, une surface restée humide sous le plastique repart mouillée.
+    if (carry.surfaceState === 'impermeable-tarp' && surfaceState !== 'impermeable-tarp' && carry.bare.depletionMm <= geometry.rewMm) {
+      const bare = { ...carry.bare, depletionMm: 0 };
+      return { mm: bareSoilGauge(geometry, bare), bare };
     }
-  }
-  if (shape.geometry === null && carry.geometry === null && carry.capacityMm === shape.capacityMm) {
-    return { mm: carry.stateMm, bare: null };
+    return { mm: carry.stateMm, bare: carry.bare };
   }
   const fullness = carry.capacityMm > 0 ? carry.stateMm / carry.capacityMm : 0;
-  return fromFullness(shape, fullness);
+  return fromFullness(geometry, fullness);
 }
 
-function fromFullness(shape: DayShape, fullness: number): GaugeState | null {
-  if (shape.capacityMm === null) return null;
-  if (shape.geometry !== null) {
-    const bare = splitFullness(shape.geometry, fullness);
-    return { mm: bareSoilGauge(shape.geometry, bare), bare };
-  }
-  return { mm: Math.min(1, Math.max(0, fullness)) * shape.capacityMm, bare: null };
+function fromFullness(geometry: BareSoilGeometry, fullness: number): GaugeState {
+  const bare = splitFullness(geometry, fullness);
+  return { mm: bareSoilGauge(geometry, bare), bare };
 }
 
 function sameGeometry(a: BareSoilGeometry, b: BareSoilGeometry): boolean {
@@ -432,21 +388,15 @@ function toCarry(day: SoilReserveDay, shape: DayShape, surfaceState: SurfaceStat
   return { mode: day.mode, capacityMm: shape.capacityMm, stateMm: day.stateMm, bare: day.bare, geometry: shape.geometry, surfaceState };
 }
 
-/** La pluie comptée du jour : 0 sous abri ou sous bâche imperméable ; la prévision réduite par R2 ; le paillage plastique par sa part. */
-function rainOfDay(
-  input: BedSoilInput,
-  date: string,
-  mode: GaugeMode,
-  surfaceState: SurfaceState | null,
-  mulchShare: number,
-): { mm: number | null; nature: RainNature | null } {
+/** La pluie comptée d'un jour de sol nu : 0 sous abri ou sous bâche imperméable ; la prévision réduite par R2. */
+function rainOfDay(input: BedSoilInput, date: string, surfaceState: SurfaceState): { mm: number | null; nature: RainNature | null } {
   if (input.bed.sheltered) return { mm: 0, nature: null };
-  const surfaceShare = mode === 'crop' || surfaceState === null ? 1 : surfaceRainShare(surfaceState);
+  const surfaceShare = surfaceRainShare(surfaceState);
   if (surfaceShare === 0) return { mm: 0, nature: null };
   const rain = input.rain.get(date);
   if (!rain) return { mm: null, nature: null };
   const forecastShare = rain.nature === 'forecast' ? input.forecastRainShare : 1;
-  return { mm: rain.mm * forecastShare * mulchShare * surfaceShare, nature: rain.nature };
+  return { mm: rain.mm * forecastShare * surfaceShare, nature: rain.nature };
 }
 
 type Consumption = { mm: number | null; gap: UnknownReason | null };
@@ -476,15 +426,10 @@ function consumptionOfDay(
   return { mm: water.et0.mm * shelterFactor * coverKc(surfaceState ?? 'bare', settings.surface), gap: null };
 }
 
-function dataGap(
-  date: string,
-  rain: { mm: number | null },
-  consumption: Consumption,
-  capacityMm: number | null,
-): UnknownReason | null {
+/** Le trou de données d'un jour de sol nu : l'ET0 qui manque, sinon la pluie inconnue. */
+function dataGap(date: string, rain: { mm: number | null }, consumption: Consumption): UnknownReason | null {
   if (consumption.gap !== null) return consumption.gap;
   if (rain.mm === null) return { kind: 'missing-rain', date };
-  if (capacityMm === null) return { kind: 'crop-without-etm', date, crops: [] };
   return null;
 }
 

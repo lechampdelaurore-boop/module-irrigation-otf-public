@@ -22,9 +22,6 @@ import { PERCENT } from './soil.ts';
  * départ par un apport et le jour inconnu viennent du moteur.
  */
 
-/** La version du moteur commun figée dans le module, pour le journal de la comparaison du matin. */
-export { VERSION_MOTEUR as SHARED_ENGINE_VERSION } from './shared-engine/moteur-hydrique.mjs';
-
 /** Un jour d'un tronçon, tel que le module le voit, sans le bilan. */
 export type EngineDay = {
   /** Le jour de la jauge sans le bilan : mode, profondeur, capacité, p, seuil, cultures, mentions. */
